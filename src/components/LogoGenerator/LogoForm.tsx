@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { LOGO_STYLES, type LogoStyle } from "@/lib/logoGenerator";
+import { ColorPalette } from "./ColorPalette";
 import { Loader2, Plus, X, Sparkles } from "lucide-react";
 
 interface LogoFormProps {
@@ -14,6 +15,7 @@ interface LogoFormProps {
     description: string;
     keywords: string[];
     style: LogoStyle;
+    colorPalette: string;
   }) => void;
   isLoading: boolean;
 }
@@ -24,6 +26,7 @@ export function LogoForm({ onGenerate, isLoading }: LogoFormProps) {
   const [keywords, setKeywords] = useState<string[]>([]);
   const [keywordInput, setKeywordInput] = useState("");
   const [selectedStyle, setSelectedStyle] = useState<LogoStyle>("modern");
+  const [selectedPalette, setSelectedPalette] = useState("auto");
 
   const handleAddKeyword = () => {
     const trimmed = keywordInput.trim().toLowerCase();
@@ -53,6 +56,7 @@ export function LogoForm({ onGenerate, isLoading }: LogoFormProps) {
       description: description.trim(),
       keywords,
       style: selectedStyle,
+      colorPalette: selectedPalette,
     });
   };
 
@@ -64,11 +68,11 @@ export function LogoForm({ onGenerate, isLoading }: LogoFormProps) {
           Logo Details
         </CardTitle>
         <CardDescription>
-          Enter your company information to generate a unique logo
+          Enter your company information to generate 6 unique logo variations
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} className="space-y-5">
           {/* Company Name */}
           <div className="space-y-2">
             <Label htmlFor="companyName">Company Name *</Label>
@@ -90,7 +94,7 @@ export function LogoForm({ onGenerate, isLoading }: LogoFormProps) {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Briefly describe what your company does..."
-              rows={3}
+              rows={2}
               disabled={isLoading}
             />
           </div>
@@ -134,10 +138,14 @@ export function LogoForm({ onGenerate, isLoading }: LogoFormProps) {
                 ))}
               </div>
             )}
-            <p className="text-xs text-muted-foreground">
-              e.g., professional, innovative, friendly, geometric, organic
-            </p>
           </div>
+
+          {/* Color Palette */}
+          <ColorPalette
+            selected={selectedPalette}
+            onSelect={setSelectedPalette}
+            disabled={isLoading}
+          />
 
           {/* Style Selection */}
           <div className="space-y-2">
@@ -172,12 +180,12 @@ export function LogoForm({ onGenerate, isLoading }: LogoFormProps) {
             {isLoading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Generating Logo...
+                Generating 6 Logos...
               </>
             ) : (
               <>
                 <Sparkles className="mr-2 h-4 w-4" />
-                Generate Logo
+                Generate 6 Variations
               </>
             )}
           </Button>
