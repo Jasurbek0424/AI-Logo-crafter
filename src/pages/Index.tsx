@@ -1,19 +1,48 @@
 import { LogoGenerator } from "@/components/LogoGenerator";
-import { Sparkles } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+import { Button } from "@/components/ui/button";
+import { Sparkles, LogIn, LogOut, User } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const Index = () => {
+  const { user, signOut, loading } = useAuth();
+
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
       <header className="border-b border-border/50 bg-card/30 backdrop-blur-sm sticky top-0 z-10">
         <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center">
-              <Sparkles className="h-5 w-5 text-primary-foreground" />
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center">
+                <Sparkles className="h-5 w-5 text-primary-foreground" />
+              </div>
+              <div>
+                <h1 className="text-xl font-bold">Logo Generator</h1>
+                <p className="text-xs text-muted-foreground">AI-powered brand identity</p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-xl font-bold">Logo Generator</h1>
-              <p className="text-xs text-muted-foreground">AI-powered brand identity</p>
+            
+            <div className="flex items-center gap-2">
+              {loading ? null : user ? (
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <User className="h-4 w-4" />
+                    <span className="hidden sm:inline">{user.email}</span>
+                  </div>
+                  <Button variant="outline" size="sm" onClick={signOut}>
+                    <LogOut className="h-4 w-4 mr-2" />
+                    Sign Out
+                  </Button>
+                </div>
+              ) : (
+                <Link to="/auth">
+                  <Button variant="outline" size="sm">
+                    <LogIn className="h-4 w-4 mr-2" />
+                    Sign In
+                  </Button>
+                </Link>
+              )}
             </div>
           </div>
         </div>
@@ -27,8 +56,8 @@ const Index = () => {
             Create Your Perfect Logo
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Transform your company name and vision into a professional, 
-            vector-style logo in seconds using AI.
+            Generate 6 unique logo variations instantly using AI.
+            Choose your style, colors, and save your favorites.
           </p>
         </section>
 
@@ -46,15 +75,15 @@ const Index = () => {
               </p>
             </div>
             <div className="bg-card/50 border border-border/50 rounded-lg p-4">
-              <div className="font-medium mb-1">Choose Style Wisely</div>
+              <div className="font-medium mb-1">Choose Colors</div>
               <p className="text-muted-foreground">
-                Match the style to your brand personality and target audience
+                Select a color palette that matches your brand personality
               </p>
             </div>
             <div className="bg-card/50 border border-border/50 rounded-lg p-4">
               <div className="font-medium mb-1">Iterate</div>
               <p className="text-muted-foreground">
-                Generate multiple versions and combine the best elements
+                Regenerate variations and save your favorites to history
               </p>
             </div>
           </div>

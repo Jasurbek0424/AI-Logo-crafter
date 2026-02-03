@@ -5,26 +5,32 @@ export interface LogoGenerationParams {
   description: string;
   keywords: string[];
   style?: "modern" | "minimal" | "bold" | "elegant" | "playful" | "tech";
+  colorPalette?: string;
+  variationCount?: number;
 }
 
 export interface LogoGenerationResult {
   success: boolean;
-  imageUrl?: string;
-  prompt?: string;
+  images?: string[];
+  prompts?: string[];
+  generatedCount?: number;
   error?: string;
 }
 
-export async function generateLogo(params: LogoGenerationParams): Promise<LogoGenerationResult> {
+export async function generateLogos(params: LogoGenerationParams): Promise<LogoGenerationResult> {
   try {
     const { data, error } = await supabase.functions.invoke("generate-logo", {
-      body: params,
+      body: {
+        ...params,
+        variationCount: params.variationCount || 6,
+      },
     });
 
     if (error) {
       console.error("Edge function error:", error);
       return {
         success: false,
-        error: error.message || "Failed to generate logo",
+        error: error.message || "Failed to generate logos",
       };
     }
 
@@ -37,14 +43,58 @@ export async function generateLogo(params: LogoGenerationParams): Promise<LogoGe
 
     return {
       success: true,
-      imageUrl: data.imageUrl,
-      prompt: data.prompt,
+      images: data.images,
+      prompts: data.prompts,
+      generatedCount: data.generatedCount,
     };
   } catch (err) {
     console.error("Logo generation error:", err);
     return {
       success: false,
       error: err instanceof Error ? err.message : "Unknown error occurred",
+    };
+  }
+}
+
+export async function saveLogoToHistory(params: {
+  companyName: string;
+  description: string;
+  keywords: string[];
+  style: string;
+  colorPalette?: string;
+  imageUrl: string;
+  prompt?: string;
+}): Promise<{ success: boolean; error?: string }> {
+  try {
+    // Get the current user
+    const { data: { user } } = await supabase.auth.getUser();
+    
+    if (!user) {
+      return { success: false, error: "Not authenticated" };
+    }
+
+    const { error } = await supabase.from("logo_history").insert({
+      user_id: user.id,
+      company_name: params.companyName,
+      description: params.description,
+      keywords: params.keywords,
+      style: params.style,
+      color_palette: params.colorPalette || null,
+      image_url: params.imageUrl,
+      prompt: params.prompt || null,
+    });
+
+    if (error) {
+      console.error("Failed to save logo:", error);
+      return { success: false, error: error.message };
+    }
+
+    return { success: true };
+  } catch (err) {
+    console.error("Save logo error:", err);
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : "Unknown error",
     };
   }
 }
